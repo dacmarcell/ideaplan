@@ -1,0 +1,38 @@
+{
+  "name": "ideaplan-ai",
+  "version": "0.0.1",
+  "main": "src/app.ts",
+  "scripts": {
+    "start:dev": "npx ts-node src/app.ts",
+    "start:prod": "node dist/app.js",
+    "build": "tsc",
+    "art:quick": "artillery quick --count 10 -n 20 http://localhost:3000",
+    "art:run-local": "artillery run -o results.json -e local artillery-load-test.yml",
+    "art:gen-html": "artillery report -o results.html results.json"
+  },
+  "engines": {
+    "node": ">=22.10.0"
+  },
+  "keywords": [],
+  "author": "github/dacmarcell",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.22.1",
+    "openai": "^4.68.1",
+    "pg": "^8.13.1",
+    "pg-promise": "^11.10.1"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.17",
+    "@types/express": "^5.0.0",
+    "@types/node": "^22.7.8",
+    "@types/pg": "^8.11.10",
+    "@types/pg-promise": "^0.0.28",
+    "artillery": "^2.0.27",
+    "tsc-alias": "1.8.10",
+    "typescript": "^5.6.3"
+  }
+}

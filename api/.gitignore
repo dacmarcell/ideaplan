@@ -1,0 +1,20 @@
+node_modules
+.env
+dist
+
+# Artillery
+results.html
+results.json
+
+# log
+
+debug.log
+
+#dist 
+
+*.js
+*.d.ts
+*.d.ts.map
+*.js.map
+
+/dist
