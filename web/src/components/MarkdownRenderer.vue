@@ -9,6 +9,7 @@ const error = ref('')
 const markdown = ref('')
 const renderedMarkdown = ref('')
 const loading = ref(false)
+const planRaw = ref('')
 const md = new MarkdownIt()
 
 onMounted(() => {
@@ -18,25 +19,80 @@ onMounted(() => {
   }
 })
 
-const onSubmit = () => {
-  if (!text.value.trim()) {
-    return
+const sendAxios = () => {
+  const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3000'
+  return axios.post(`${apiUrl}/`, { text: text.value })
+}
+
+const streamFetch = async () => {
+  const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3000'
+  const controller = new AbortController()
+
+  const res = await fetch(`${apiUrl}/stream`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text: text.value }),
+    signal: controller.signal,
+  })
+
+  if (!res.ok || !res.body) throw new Error('Stream request failed')
+
+  const reader = res.body.getReader()
+  const decoder = new TextDecoder()
+  let firstChunk = false
+
+  try {
+    while (true) {
+      const { value, done } = await reader.read()
+      if (done) break
+      const chunkText = decoder.decode(value, { stream: true })
+
+      const parts = chunkText.split(/\n\n/)
+      for (const part of parts) {
+        const line = part.trim()
+        if (!line) continue
+        if (!line.startsWith('data:')) continue
+        const payload = line.slice(5).trim()
+        if (payload === '[DONE]') {
+          return
+        }
+        try {
+          const obj = JSON.parse(payload)
+          if (obj.chunk) {
+            planRaw.value += obj.chunk
+            renderedMarkdown.value = md.render(planRaw.value)
+            if (!firstChunk) {
+              loading.value = false
+              firstChunk = true
+            }
+          }
+        } catch (e) {
+          // ignore JSON parse errors for partial chunks
+        }
+      }
+    }
+  } finally {
+    reader.releaseLock && reader.releaseLock()
   }
+}
+
+const onSubmit = async () => {
+  if (!text.value.trim()) return
 
   loading.value = true
   error.value = ''
   renderedMarkdown.value = ''
+  planRaw.value = ''
 
-  const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3000'
-
-  axios
-    .post(`${apiUrl}/`, { text: text.value })
-    .then(res => {
-      console.log('Resposta completa da API:', res.data)
-
-      // Tenta diferentes formatos de resposta
+  try {
+    await streamFetch()
+    // store final result
+    localStorage.setItem('markdown', planRaw.value)
+  } catch (err) {
+    // fallback to axios flow
+    try {
+      const res = await sendAxios()
       let planContent = ''
-
       if (res.data.plan) {
         planContent = res.data.plan
       } else if (res.data.data && res.data.data.plan) {
@@ -44,48 +100,32 @@ const onSubmit = () => {
       } else if (typeof res.data === 'string') {
         planContent = res.data
       } else {
-        // Se não encontrar 'plan', tenta usar a resposta inteira
         planContent = JSON.stringify(res.data, null, 2)
       }
 
-      if (!planContent) {
+      if (!planContent)
         throw new Error('Resposta da API não contém dados válidos')
-      }
 
       markdown.value = planContent
       renderedMarkdown.value = md.render(markdown.value)
-
       localStorage.setItem('markdown', markdown.value)
-
-      // Scroll para a resposta após renderizar
-      setTimeout(() => {
-        const markdownElement = document.querySelector('.markdown-content')
-        if (markdownElement) {
-          markdownElement.scrollIntoView({ behavior: 'smooth', block: 'start' })
-        }
-      }, 100)
-    })
-    .catch(err => {
-      console.error('Erro na requisição:', err)
-      console.error('Detalhes do erro:', err.response?.data || err.message)
-
-      if (err.response) {
-        // Erro com resposta do servidor
+    } catch (e) {
+      console.error('Erro na requisição (fallback):', e)
+      if ((e as any).response) {
         error.value =
-          err.response.data?.message ||
-          err.response.data?.error ||
-          `Erro ${err.response.status}: ${err.response.statusText}`
-      } else if (err.request) {
-        // Erro de rede
+          (e as any).response.data?.message ||
+          (e as any).response.data?.error ||
+          `Erro ${(e as any).response.status}: ${(e as any).response.statusText}`
+      } else if ((e as any).request) {
         error.value = 'Erro de conexão. Verifique se o servidor está rodando.'
       } else {
-        // Outro erro
-        error.value = err.message || 'Erro ao processar solicitação'
+        error.value = (e as any).message || 'Erro ao processar solicitação'
       }
-    })
-    .finally(() => {
-      loading.value = false
-    })
+    }
+  } finally {
+    // keep loading indicator until first chunk; if none arrived, ensure it's hidden
+    loading.value = false
+  }
 }
 </script>
 

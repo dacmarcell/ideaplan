@@ -29,4 +29,19 @@ export class GeminiInstance {
       throw err;
     }
   };
+
+  // Returns an async iterable when `stream: true` is set so callers can iterate chunks
+  sendMessageStream(content: string) {
+    try {
+      return this.openai.chat.completions.create({
+        model: this.model,
+        messages: [{ role: "user", content }],
+        max_tokens: 8192,
+        stream: true,
+      });
+    } catch (err) {
+      console.error("Error creating streaming completion:", err);
+      throw err;
+    }
+  }
 }

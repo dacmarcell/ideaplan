@@ -3,6 +3,7 @@ import cors from "cors";
 import cluster from "node:cluster";
 import { cpus } from "node:os";
 import { env } from "../config/env";
+import { OpenAIController } from "./controllers/post/openAIController";
 
 export class Webservice {
   express: express.Express;
@@ -21,6 +22,11 @@ export class Webservice {
     this.express = express();
     this.express.use(express.json());
     this.express.use(cors());
+    // Register streaming route (SSE) so clients can receive progressive output
+    const controller = new OpenAIController();
+    this.express.post("/stream", async (req, res) => {
+      await controller.stream(req, res);
+    });
     this.clusterize();
   }
 

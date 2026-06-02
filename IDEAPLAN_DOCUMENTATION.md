@@ -160,14 +160,6 @@ Arquivo gerado automaticamente: `IDEAPLAN_DOCUMENTATION.md` — use como resumo 
 
 ## A implementar:
 
-3. Limite de resposta arbitrário (2990 caracteres)
-   O prompt impõe um limite curto de caracteres para uma resposta que precisa cobrir requisitos funcionais, não funcionais, tecnologias e desafios. É como pedir a um arquiteto uma planta completa de um prédio em um guardanapo.
-   Ação: Remover o limite fixo e usar max_tokens no parâmetro da chamada à API. O modelo Gemini 2.5 Flash suporta saídas longas.
-
-4. Ausência de streaming
-   A resposta inteira da IA é esperada antes de qualquer exibição. Para planos detalhados, isso pode levar 10–20 segundos de tela em branco. É como baixar um filme inteiro antes de poder assistir o primeiro segundo.
-   Ação: Implementar SSE (Server-Sent Events) ou WebSocket no backend e consumir o stream no frontend com markdown-it renderizando progressivamente.
-
 5. Extração frágil de plan no frontend
    O frontend tenta res.data.plan, depois res.data.data.plan, depois trata como string. É como abrir uma caixa sem saber se o item está na tampa, no fundo ou solto dentro — funciona, mas é sinal de contrato de API não definido.
    Ação: Padronizar o contrato da API com um schema fixo ({ plan: string }) e usar validação com Zod tanto no backend quanto no frontend.
