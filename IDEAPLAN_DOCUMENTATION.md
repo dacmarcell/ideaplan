@@ -62,8 +62,6 @@ O frontend também lida com respostas alternativas como `res.data.data.plan` ou 
 - `DATABASE_URL` — exigida por `env.ts` (o código atual não mostra uso ativo do banco mas a validação exige que exista).
 - `PORT` — porta do servidor (numérica).
 
-> Nota: o `README.md` do `api/` menciona `NVIDIA_NIM_API_KEY`, porém o código espera `GEMINI_API_KEY`. Ajuste conforme o provedor que você usa.
-
 ### Observações arquiteturais
 
 - O servidor usa `node:cluster` para criar múltiplos workers (um por CPU), permitindo tolerância a falhas (forks substituem workers mortos).
@@ -132,7 +130,6 @@ VITE_API_URL=http://localhost:3000
 
 ## Observações, problemas conhecidos e sugestões
 
-- Alinhar a documentação com as variáveis de ambiente: `README.md` menciona `NVIDIA_NIM_API_KEY`, mas o código usa `GEMINI_API_KEY`.
 - Verificar uso do banco de dados: se não houver persistência, remover dependências `pg`/`pg-promise` ou implementar armazenamento (logs, histórico de planos, usuários).
 - Validar tamanho das respostas do modelo e garantir robustez contra respostas aninhadas (o frontend já tenta várias estratégias para extrair `plan`).
 - Considerar streaming de resposta do modelo (se suportado) para UX mais fluída.

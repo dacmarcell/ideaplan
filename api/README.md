@@ -4,7 +4,7 @@ A project analyzer which uses AI to calculate functional requirements, non funct
 
 ### Environment Variables:
 
-`NVIDIA_NIM_API_KEY` - NVIDIA API Key.
+`GEMINI_API_KEY` - API Key do Gemini.
 
 ### Project Setup
 
