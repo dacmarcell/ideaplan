@@ -19,6 +19,7 @@ export class GeminiInstance {
       const completion = await this.openai.chat.completions.create({
         model: this.model,
         messages: [{ role: "user", content }],
+        max_tokens: 8192,
       });
 
       const response = completion.choices[0].message.content;
