@@ -2,18 +2,18 @@ import * as express from "express";
 
 import { PromptGenerator } from "../../../service/promptGenerator";
 import { GeminiInstance } from "../../../service/geminiInstance";
+import { PlanRequestSchema } from "../../../schemas/planSchemas";
 import { RequiredInDotEnv } from "../../../errors/RequiredInDotEnv";
 
 export class OpenAIController {
   async send(req: express.Request, res: express.Response) {
     try {
-      const { text } = req.body;
-
-      if (!text) {
-        throw new Error("'text' param is required.");
+      const result = PlanRequestSchema.safeParse(req.body);
+      if (!result.success) {
+        return res.status(400).send({ error: result.error.flatten() });
       }
 
-      const formattedText = this.formatText({ text });
+      const formattedText = this.formatText({ text: result.data.text });
       const planPrompt = PromptGenerator.generatePlan({ text: formattedText });
 
       const gemini = new GeminiInstance();
@@ -27,13 +27,13 @@ export class OpenAIController {
 
   async stream(req: express.Request, res: express.Response) {
     try {
-      const { text } = req.body;
-
-      if (!text) {
-        throw new Error("'text' param is required.");
+      const result = PlanRequestSchema.safeParse(req.body);
+      if (!result.success) {
+        res.status(400).send({ error: result.error.flatten() });
+        return;
       }
 
-      const formattedText = this.formatText({ text });
+      const formattedText = this.formatText({ text: result.data.text });
       const planPrompt = PromptGenerator.generatePlan({ text: formattedText });
 
       // Set SSE headers before any await

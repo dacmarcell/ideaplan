@@ -3,6 +3,7 @@ import LoadingData from './LoadingData.vue'
 import { ref, onMounted } from 'vue'
 import axios from 'axios'
 import MarkdownIt from 'markdown-it'
+import { PlanResponseSchema } from '../schemas/planSchemas'
 
 const text = ref('')
 const error = ref('')
@@ -92,21 +93,12 @@ const onSubmit = async () => {
     // fallback to axios flow
     try {
       const res = await sendAxios()
-      let planContent = ''
-      if (res.data.plan) {
-        planContent = res.data.plan
-      } else if (res.data.data && res.data.data.plan) {
-        planContent = res.data.data.plan
-      } else if (typeof res.data === 'string') {
-        planContent = res.data
-      } else {
-        planContent = JSON.stringify(res.data, null, 2)
+      const parsed = PlanResponseSchema.safeParse(res.data)
+      if (!parsed.success) {
+        throw new Error('Resposta da API em formato inesperado')
       }
 
-      if (!planContent)
-        throw new Error('Resposta da API não contém dados válidos')
-
-      markdown.value = planContent
+      markdown.value = parsed.data.plan
       renderedMarkdown.value = md.render(markdown.value)
       localStorage.setItem('markdown', markdown.value)
     } catch (e) {

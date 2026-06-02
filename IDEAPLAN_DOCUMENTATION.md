@@ -160,10 +160,6 @@ Arquivo gerado automaticamente: `IDEAPLAN_DOCUMENTATION.md` — use como resumo 
 
 ## A implementar:
 
-5. Extração frágil de plan no frontend
-   O frontend tenta res.data.plan, depois res.data.data.plan, depois trata como string. É como abrir uma caixa sem saber se o item está na tampa, no fundo ou solto dentro — funciona, mas é sinal de contrato de API não definido.
-   Ação: Padronizar o contrato da API com um schema fixo ({ plan: string }) e usar validação com Zod tanto no backend quanto no frontend.
-
 6. Cluster sem orquestração externa
    O uso de node:cluster é válido, mas em ambientes containerizados (Docker, Kubernetes, Railway, Fly.io) o gerenciamento de processos já é feito pelo orquestrador. Rodar cluster dentro de um container é como contratar um gerente de equipe dentro de uma célula que já tem um gerente externo.
    Ação: Em deploy containerizado, remover o cluster e escalar via réplicas. Manter cluster apenas para deploys bare-metal/VPS.
