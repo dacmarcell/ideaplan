@@ -157,3 +157,21 @@ VITE_API_URL=http://localhost:3000
 ---
 
 Arquivo gerado automaticamente: `IDEAPLAN_DOCUMENTATION.md` — use como resumo técnico e contexto para outras IAs.
+
+## A implementar:
+
+3. Limite de resposta arbitrário (2990 caracteres)
+   O prompt impõe um limite curto de caracteres para uma resposta que precisa cobrir requisitos funcionais, não funcionais, tecnologias e desafios. É como pedir a um arquiteto uma planta completa de um prédio em um guardanapo.
+   Ação: Remover o limite fixo e usar max_tokens no parâmetro da chamada à API. O modelo Gemini 2.5 Flash suporta saídas longas.
+
+4. Ausência de streaming
+   A resposta inteira da IA é esperada antes de qualquer exibição. Para planos detalhados, isso pode levar 10–20 segundos de tela em branco. É como baixar um filme inteiro antes de poder assistir o primeiro segundo.
+   Ação: Implementar SSE (Server-Sent Events) ou WebSocket no backend e consumir o stream no frontend com markdown-it renderizando progressivamente.
+
+5. Extração frágil de plan no frontend
+   O frontend tenta res.data.plan, depois res.data.data.plan, depois trata como string. É como abrir uma caixa sem saber se o item está na tampa, no fundo ou solto dentro — funciona, mas é sinal de contrato de API não definido.
+   Ação: Padronizar o contrato da API com um schema fixo ({ plan: string }) e usar validação com Zod tanto no backend quanto no frontend.
+
+6. Cluster sem orquestração externa
+   O uso de node:cluster é válido, mas em ambientes containerizados (Docker, Kubernetes, Railway, Fly.io) o gerenciamento de processos já é feito pelo orquestrador. Rodar cluster dentro de um container é como contratar um gerente de equipe dentro de uma célula que já tem um gerente externo.
+   Ação: Em deploy containerizado, remover o cluster e escalar via réplicas. Manter cluster apenas para deploys bare-metal/VPS.
