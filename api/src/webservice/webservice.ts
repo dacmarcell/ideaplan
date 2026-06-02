@@ -31,28 +31,42 @@ export class Webservice {
   }
 
   private clusterize() {
-    if (cluster.isPrimary) {
-      const numWorkers = cpus().length;
-      console.log(`Master cluster setting up ${numWorkers} workers...`);
+    if (env.clusterMode) {
+      if (cluster.isPrimary) {
+        const numWorkers = cpus().length;
+        console.log(`Master cluster setting up ${numWorkers} workers...`);
 
-      for (let i = 0; i < numWorkers; i++) {
-        cluster.fork();
-      }
+        for (let i = 0; i < numWorkers; i++) {
+          cluster.fork();
+        }
 
-      cluster.on("online", (worker) => {
-        console.log(`Worker ${worker.process.pid} is online`);
-      });
+        cluster.on("online", (worker) => {
+          console.log(`Worker ${worker.process.pid} is online`);
+        });
 
-      cluster.on("exit", (worker, code, signal) => {
-        console.log(
-          `Worker ${worker.process.pid} died with code ${code} and signal ${signal}`,
+        cluster.on("exit", (worker, code, signal) => {
+          console.log(
+            `Worker ${worker.process.pid} died with code ${code} and signal ${signal}`,
+          );
+          console.log("Starting a new worker");
+          cluster.fork();
+        });
+      } else {
+        const server = this.express.listen(this.port, () =>
+          console.log(`Worker ${process.pid} listening at port ${this.port}`),
         );
-        console.log("Starting a new worker");
-        cluster.fork();
-      });
+
+        const events = ["exit", "SIGINT", "SIGUSR1", "SIGUSR2", "SIGTERM"];
+
+        events.forEach((e) => {
+          process.on(e, async () => {
+            server.close();
+          });
+        });
+      }
     } else {
       const server = this.express.listen(this.port, () =>
-        console.log(`Worker ${process.pid} listening at port ${this.port}`),
+        console.log(`Server listening at port ${this.port}`),
       );
 
       const events = ["exit", "SIGINT", "SIGUSR1", "SIGUSR2", "SIGTERM"];

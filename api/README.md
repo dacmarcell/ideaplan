@@ -6,6 +6,8 @@ A project analyzer which uses AI to calculate functional requirements, non funct
 
 `GEMINI_API_KEY` - API Key do Gemini.
 
+`CLUSTER_MODE` - optional; use `true` to enable `node:cluster` on bare-metal/VPS, or `false` to run a single process in container/orchestrated environments.
+
 ### Project Setup
 
 - Node.js v22 or v23 (v23 recommended for development)
@@ -34,6 +36,12 @@ npm run start:dev
 ```sh
 npm run start:prod
 ```
+
+### Cluster Mode
+
+`CLUSTER_MODE=false` é o comportamento padrão recomendado para ambientes containerizados e orquestradores: o processo roda em uma única instância e a escala é controlada externamente por réplicas.
+
+Defina `CLUSTER_MODE=true` apenas em deploys bare-metal ou VPS, quando você deseja que o processo local crie um worker por CPU e gerencie reinício de workers automaticamente.
 
 ### Rotas - POST `/`
 
